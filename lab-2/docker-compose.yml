@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: lab2-postgres
+    environment:
+      POSTGRES_DB: lab2
+      POSTGRES_USER: lab2_admin
+      POSTGRES_PASSWORD: lab2_admin_local
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+volumes:
+  postgres_data:
