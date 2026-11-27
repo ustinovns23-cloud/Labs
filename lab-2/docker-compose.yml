@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:18
     container_name: lab2-postgres
     environment:
       POSTGRES_DB: lab2
@@ -9,8 +9,8 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres18_data:/var/lib/postgresql
       - ./infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
 
 volumes:
-  postgres_data:
+  postgres18_data:
