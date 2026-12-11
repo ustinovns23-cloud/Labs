@@ -10,7 +10,6 @@ public interface SongRepository {
 
     Optional<Song> findById(int id);
 
-    // Поиск по второму полю — title; Optional.empty(), если ничего не найдено.
     Optional<Song> findByField(String title);
 
     List<Song> findAll();

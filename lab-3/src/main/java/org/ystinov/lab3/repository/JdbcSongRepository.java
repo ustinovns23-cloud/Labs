@@ -27,12 +27,9 @@ public class JdbcSongRepository implements SongRepository {
                 "title TEXT NOT NULL CHECK (btrim(title) <> ''), " +
                 "length_seconds INTEGER NOT NULL CHECK (length_seconds >= 0) " +
                 ")";
-// btrim убирает обычные пробелы по краям. После этого название не должно быть пустой строкой. <> означает «не равно».
-// IDENTITY обеспечивает автоматическую нумерацию через связанную последовательность.
-//GENERATED ALWAYS означает, что значение обычно генерирует БД;
 
         try (Connection connection = database.getConnection();
-             Statement statement = connection.createStatement()) { // Statement нужен для запросов без подставляемых значений
+             Statement statement = connection.createStatement()) {
             statement.executeUpdate(sql);
         } catch (SQLException e) {
             throw new IllegalStateException("Не удалось создать таблицу song", e);
@@ -44,16 +41,16 @@ public class JdbcSongRepository implements SongRepository {
 
         String sql = "INSERT INTO song (title, length_seconds) " +
                 "VALUES (?, ?) " +
-                "RETURNING id"; // ? применяется для значений.
+                "RETURNING id";
 
         try (Connection connection = database.getConnection();
-             PreparedStatement statement = // PreparedStatement — запрос с параметрами, значения передаются отдельно от SQL-команды
+             PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
             statement.setString(1, song.getTitle());
             statement.setInt(2, song.getLengthSeconds());
 
-            try (ResultSet result = statement.executeQuery()) { // 	ResultSet — строки результата
+            try (ResultSet result = statement.executeQuery()) {
 
                 if (result.next()) {
                     return result.getInt("id");
@@ -93,11 +90,9 @@ public class JdbcSongRepository implements SongRepository {
                 "ORDER BY id " +
                 "LIMIT 1",
                 title
-        ); // ORDER BY id сортирует по номеру по возрастанию.
-        // LIMIT 1 оставляет максимум одну строку. Названия песен могут повторяться, поэтому выбирается совпадение с наименьшим номером.
+        );
     }
 
-    // Optional хранит найденную песню или обозначает отсутствие записи.
     private Optional<Song> findOne(String sql, Object parameter) {
         try (Connection connection = database.getConnection();
              PreparedStatement statement =
@@ -105,7 +100,7 @@ public class JdbcSongRepository implements SongRepository {
 
             statement.setObject(1, parameter);
 
-            try (ResultSet result = statement.executeQuery()) { // объект для чтения результата запроса
+            try (ResultSet result = statement.executeQuery()) {
 
                 if (result.next()) {
                     return Optional.of(mapSong(result));
@@ -132,8 +127,7 @@ public class JdbcSongRepository implements SongRepository {
                 "ORDER BY id";
 
         try (Connection connection = database.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql);
+             PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
 
             while (result.next()) {

@@ -23,14 +23,12 @@ public class SongController {
 
     public void getSongById(Context ctx) {
         int id = ctx.pathParamAsClass("id", Integer.class).get();
-        Song song = songService.findById(id);
-        ctx.json(song);
+        ctx.json(songService.findById(id));
     }
 
     public void getSongByTitle(Context ctx) {
         String title = ctx.queryParam("title");
-        Song song = songService.findByField(title);
-        ctx.json(song);
+        ctx.json(songService.findByField(title));
     }
 
     public void getAllSongs(Context ctx) {
@@ -40,8 +38,7 @@ public class SongController {
     public void updateSong(Context ctx) {
         int id = ctx.pathParamAsClass("id", Integer.class).get();
         Song song = readSong(ctx);
-        Song updatedSong = new Song(id, song.getTitle(), song.getLengthSeconds());
-        songService.update(updatedSong);
+        songService.update(new Song(id, song.getTitle(), song.getLengthSeconds()));
         ctx.status(204);
     }
 
@@ -51,7 +48,6 @@ public class SongController {
         ctx.status(204);
     }
 
-    // Читаем два поля JSON и создаём обычную песню без отдельного класса запроса.
     private Song readSong(Context ctx) {
         JsonNode request = ctx.bodyAsClass(JsonNode.class);
         JsonNode title = request.path("title");
