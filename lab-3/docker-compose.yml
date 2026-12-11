@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: lab3-postgres
+    environment:
+      POSTGRES_DB: lab3
+      POSTGRES_USER: lab3_admin
+      POSTGRES_PASSWORD: lab3_admin_local
+    ports:
+      - "127.0.0.1:5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab3_admin -d lab3"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres18_data:/var/lib/postgresql
+      - ./infra/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+volumes:
+  postgres18_data:

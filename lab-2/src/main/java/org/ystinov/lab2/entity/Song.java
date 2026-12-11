@@ -1,6 +1,6 @@
 package org.ystinov.lab2.entity;
 
-import java.util.Objects;
+import java.util.Objects; // класс для проверки на null
 
 public class Song {
 
@@ -11,10 +11,10 @@ public class Song {
     // Для новой записи id ещё не выдан базой данных.
     public Song(String title, int lengthSeconds) {
         this(0, title, lengthSeconds);
-    }
+    } // this - вызов другого конструктора
 
     public Song(int id, String title, int lengthSeconds) {
-        this.id = id;
+        this.id = id; // this.id — поле id текущего объекта.
         setTitle(title);
         setLengthSeconds(lengthSeconds);
     }
@@ -31,7 +31,7 @@ public class Song {
         return lengthSeconds;
     }
 
-    public void setTitle(String title) {
+    public void setTitle(String title) { // сеттеры — методы, которые проверяют новое значение и записывают его в поле объекта.
         Objects.requireNonNull(title, "Название не должно быть null");
 
         if (title.isBlank()) {
@@ -53,7 +53,7 @@ public class Song {
         this.lengthSeconds = lengthSeconds;
     }
 
-    @Override
+    @Override // @Override — проверка, которая помогает заметить ошибку до запуска программы.
     public String toString() {
         return "Песня{номер=" + id +
                 ", название='" + title + '\'' +

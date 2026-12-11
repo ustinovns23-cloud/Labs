@@ -29,9 +29,12 @@ public class JdbcSongRepository implements SongRepository {
                     length_seconds INTEGER NOT NULL CHECK (length_seconds >= 0)
                 )
                 """;
+// btrim убирает обычные пробелы по краям. После этого название не должно быть пустой строкой. <> означает «не равно».
+// IDENTITY обеспечивает автоматическую нумерацию через связанную последовательность.
+//GENERATED ALWAYS означает, что значение обычно генерирует БД;
 
         try (Connection connection = database.getConnection();
-             Statement statement = connection.createStatement()) {
+             Statement statement = connection.createStatement()) { // Statement нужен для запросов без подставляемых значений
             statement.executeUpdate(sql);
         } catch (SQLException e) {
             throw new RepositoryException("Не удалось создать таблицу song", e);
@@ -45,16 +48,16 @@ public class JdbcSongRepository implements SongRepository {
                 INSERT INTO song (title, length_seconds)
                 VALUES (?, ?)
                 RETURNING id
-                """;
+                """; // ? применяется для значений.
 
         try (Connection connection = database.getConnection();
-             PreparedStatement statement =
+             PreparedStatement statement = // PreparedStatement — запрос с параметрами, значения передаются отдельно от SQL-команды
                      connection.prepareStatement(sql)) {
 
             statement.setString(1, song.getTitle());
             statement.setInt(2, song.getLengthSeconds());
 
-            try (ResultSet result = statement.executeQuery()) {
+            try (ResultSet result = statement.executeQuery()) { // 	ResultSet — строки результата
 
                 if (result.next()) {
                     return result.getInt("id");
@@ -98,7 +101,8 @@ public class JdbcSongRepository implements SongRepository {
                 LIMIT 1
                 """,
                 title
-        );
+        ); // ORDER BY id сортирует по номеру по возрастанию.
+        // LIMIT 1 оставляет максимум одну строку. Названия песен могут повторяться, поэтому выбирается совпадение с наименьшим номером.
     }
 
     // Общая часть поиска: выполняем запрос и возвращаем одну песню или null.
@@ -109,7 +113,7 @@ public class JdbcSongRepository implements SongRepository {
 
             statement.setObject(1, parameter);
 
-            try (ResultSet result = statement.executeQuery()) {
+            try (ResultSet result = statement.executeQuery()) { // объект для чтения результата запроса
 
                 if (result.next()) {
                     return mapSong(result);
